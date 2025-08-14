@@ -51,19 +51,15 @@ class Pipeline:
         """
         Main pipeline function - check for toxicity and block if found
         """
-        print(f"Toxicity Checker: Checking message from {user_message}")
+        print(f"Toxicity Checker: Checking current message: {user_message[:50]}...")
         
-        # Check the current user message for toxic content
+        # Only check the current user message for toxic content
         if check_word(user_message):
             print(f"🚫 Toxic content detected: {user_message[:50]}...")
             return self.valves.block_message
         
-        # Check all messages in the conversation
-        for message in messages:
-            content = message.get("content", "")
-            if check_word(content):
-                print(f"🚫 Toxic content detected in history: {content[:50]}...")
-                return self.valves.block_message
+        print("✅ Message passed toxicity check - processing normally")
         
-        print("✅ All messages passed toxicity check")
-        return "✅ Content approved. No toxic content detected."
+        # If no toxic content found, pass through to the actual model
+        # This is a simple echo response - in a real setup you'd forward to an LLM
+        return f"Echo: {user_message}"
