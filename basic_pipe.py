@@ -3,7 +3,7 @@ Basic OpenWebUI Pipeline - Toxicity Checker
 A simple pipeline that filters messages for toxic content
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Union, Generator, Iterator
 from pydantic import BaseModel, Field
 
 
@@ -33,57 +33,37 @@ class Pipeline:
         self.name = "Toxicity Checker"
         self.valves = self.Valves()
     
-    def on_startup(self):
+    async def on_startup(self):
         """Called when the pipeline starts up"""
         print(f"Toxicity Checker Pipeline starting up")
     
-    def on_shutdown(self):
+    async def on_shutdown(self):
         """Called when the pipeline shuts down"""
         print("Toxicity Checker Pipeline shutting down")
     
-    def inlet(self, body: Dict[str, Any], user: Dict[str, Any] = None) -> Dict[str, Any]:
+    def pipe(
+        self, 
+        user_message: str, 
+        model_id: str, 
+        messages: List[dict], 
+        body: dict
+    ) -> Union[str, Generator, Iterator]:
         """
-        Process incoming messages before they reach the model
-        This is where we check for toxicity
+        Main pipeline function - check for toxicity and block if found
         """
-        if not self.valves.enabled:
-            return body
+        print(f"Toxicity Checker: Checking message from {user_message}")
         
-        messages = body.get("messages", [])
+        # Check the current user message for toxic content
+        if check_word(user_message):
+            print(f"🚫 Toxic content detected: {user_message[:50]}...")
+            return self.valves.block_message
         
-        # Check each message for toxic content
+        # Check all messages in the conversation
         for message in messages:
             content = message.get("content", "")
             if check_word(content):
-                print(f"Toxic content detected: {content[:50]}...")
-                # Replace the entire body with an error response
-                return {
-                    "messages": [
-                        {
-                            "role": "assistant",
-                            "content": self.valves.block_message
-                        }
-                    ]
-                }
+                print(f"🚫 Toxic content detected in history: {content[:50]}...")
+                return self.valves.block_message
         
-        # If no toxic content, return original body
-        return body
-    
-    def outlet(self, body: Dict[str, Any], user: Dict[str, Any] = None) -> Dict[str, Any]:
-        """
-        Process outgoing messages after the model responds
-        Can be used to filter model responses as well
-        """
-        if not self.valves.enabled:
-            return body
-        
-        # Check model response for toxic content
-        messages = body.get("messages", [])
-        for message in messages:
-            if message.get("role") == "assistant":
-                content = message.get("content", "")
-                if check_word(content):
-                    print(f"Toxic response detected from model: {content[:50]}...")
-                    message["content"] = self.valves.block_message
-        
-        return body
+        print("✅ All messages passed toxicity check")
+        return "✅ Content approved. No toxic content detected."

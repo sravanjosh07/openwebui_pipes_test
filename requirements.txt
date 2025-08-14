@@ -1,0 +1,26 @@
+# Core dependencies for OpenWebUI pipeline development
+pydantic>=2.0.0
+fastapi>=0.100.0
+uvicorn[standard]>=0.20.0
+python-multipart
+requests>=2.28.0
+httpx>=0.24.0
+
+# OpenWebUI Pipelines
+open-webui
+
+# For environment management
+python-dotenv>=1.0.0
+
+# For async operations
+aiofiles>=23.0.0
+asyncio
+
+# For testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+
+# For development
+black
+flake8
+mypy
