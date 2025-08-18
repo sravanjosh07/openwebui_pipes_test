@@ -3,6 +3,7 @@
 .env.local
 .env.development
 .env.production
+.webui_secret_key
 
 # Claude files
 .claude/
